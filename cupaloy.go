@@ -3,7 +3,6 @@ package cupaloy
 import (
 	"fmt"
 	"os"
-	"strings"
 
 	"github.com/bradleyjkemp/cupaloy/v2/internal"
 )
@@ -82,7 +81,7 @@ func (c *Config) SnapshotT(t TestingT, i ...interface{}) {
 		return
 	}
 
-	snapshotName := strings.Replace(t.Name(), "/", "-", -1)
+	snapshotName := scrubSnapshotName(t.Name())
 	err := c.snapshot(snapshotName, i...)
 	if err != nil {
 		if c.fatalOnMismatch {

@@ -34,6 +34,20 @@ func getNameOfCaller() string {
 	return strings.Replace(packageFunctionName, ".", "-", -1)
 }
 
+// snapshotNameReplacer scrubs characters that aren't safe inside a Go module
+// path's filename component. Test names like "empty_buf; single line" produced
+// filenames the Go toolchain rejected with `invalid char ';'` when third
+// parties imported the module. See bradleyjkemp/cupaloy#83.
+var snapshotNameReplacer = strings.NewReplacer(
+	"/", "-",
+	";", "-",
+	":", "-",
+)
+
+func scrubSnapshotName(name string) string {
+	return snapshotNameReplacer.Replace(name)
+}
+
 func envVariableSet(envVariable string) bool {
 	_, varSet := os.LookupEnv(envVariable)
 	return varSet
